@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年任务协作系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 登录界面样式 */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #2575fc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #1a65e0;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        /* 主应用样式 */
+        .app-header {
+            background: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .app-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2575fc;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        /* 日历导航 */
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-btn {
+            background: #2575fc;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .month-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .month-selector select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        /* 日历网格 */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-header {
+            text-align: center;
+            font-weight: 600;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .calendar-day {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+            min-height: 120px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: transform 0.2s;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .other-month {
+            color: #ccc;
+        }
+        
+        .today {
+            background: #e3f2fd;
+            border: 1px solid #2575fc;
+        }
+        
+        .task-item {
+            background: #f1f8ff;
+            padding: 5px;
+            margin-top: 5px;
+            border-radius: 3px;
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .task-actions {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .task-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            color: #2575fc;
+        }
+        
+        /* 任务编辑模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .modal {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            background: #2575fc;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .task-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+        
+        .status-indicator {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+                gap: 5px;
+            }
+            
+            .calendar-day {
+                min-height: 80px;
+                padding: 5px;
+            }
+            
+            .task-item {
+                font-size: 10px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录界面 -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <h1>2026年任务协作系统</h1>
+            <div class="form-group">
+                <label for="username">选择账户</label>
+                <select id="username">
+                    <option value="">请选择账户</option>
+                    <option value="翟">翟</option>
+                    <option value="曹">曹</option>
+                    <option value="吕">吕</option>
+                    <option value="王">王</option>
+                    <option value="吴">吴</option>
+                    <option value="红">红</option>
+                    <option value="郑">郑</option>
+                    <option value="臧">臧</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="password">请输入密码</label>
+                <input type="password" id="password" placeholder="输入密码">
+            </div>
+            <button id="loginBtn" class="btn">登录</button>
+            <div id="errorMessage" class="error-message">账户或密码错误，请重试</div>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="appPage" style="display: none;">
+        <header class="app-header">
+            <div class="container">
+                <div class="header-content">
+                    <div class="app-title">2026年任务协作系统</div>
+                    <div class="user-info">
+                        <span>当前用户: <span id="currentUser">用户</span></span>
+                        <button id="logoutBtn" class="logout-btn">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="calendar-nav">
+                <button id="prevMonth" class="nav-btn">上个月</button>
+                <div class="month-selector">
+                    <select id="yearSelect"></select>
+                    <select id="monthSelect"></select>
+                </div>
+                <button id="nextMonth" class="nav-btn">下个月</button>
+            </div>
+
+            <div id="calendarContainer">
+                <!-- 日历将通过JavaScript动态生成 -->
+            </div>
+        </main>
+    </div>
+
+    <!-- 任务编辑模态框 -->
+    <div id="taskModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalDate">2026年1月1日 任务</div>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="taskInput" class="task-input" placeholder="输入任务内容（最多6个汉字）..." maxlength="6">
+                <div class="char-count"><span id="charCount">0</span>/6</div>
+                <button id="saveTaskBtn" class="btn">保存任务</button>
+                <button id="deleteTaskBtn" class="btn" style="background: #e74c3c; margin-top: 10px;">删除任务</button>
+                
+                <div class="status-indicator" id="statusIndicator">已同步</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 应用状态
+        const state = {
+            currentYear: 2026,
+            currentMonth: 0, // 0-11
+            currentDate: null,
+            currentUser: null,
+            tasks: {},
+            userSessions: {},
+            // 用户账户信息
+            users: {
+                '翟': '111111',
+                '曹': '222222',
+                '吕': '333333',
+                '王': '555555',
+                '吴': '666666',
+                '红': '777777',
+                '郑': '888888',
+                '臧': '999999'
+            }
+        };
+
+        // DOM元素
+        const loginPage = document.getElementById('loginPage');
+        const appPage = document.getElementById('appPage');
+        const usernameSelect = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const currentUserEl = document.getElementById('currentUser');
+        const prevMonthBtn = document.getElementById('prevMonth');
+        const nextMonthBtn = document.getElementById('nextMonth');
+        const yearSelect = document.getElementById('yearSelect');
+        const monthSelect = document.getElementById('monthSelect');
+        const calendarContainer = document.getElementById('calendarContainer');
+        const taskModal = document.getElementById('taskModal');
+        const modalDate = document.getElementById('modalDate');
+        const taskInput = document.getElementById('taskInput');
+        const charCount = document.getElementById('charCount');
+        const saveTaskBtn = document.getElementById('saveTaskBtn');
+        const deleteTaskBtn = document.getElementById('deleteTaskBtn');
+        const closeModal = document.getElementById('closeModal');
+        const statusIndicator = document.getElementById('statusIndicator');
+
+        // 登录功能
+        loginBtn.addEventListener('click', () => {
+            const username = usernameSelect.value;
+            const password = passwordInput.value;
+            
+            if (state.users[username] && state.users[username] === password) {
+                // 检查是否已登录
+                if (state.userSessions[username] && state.userSessions[username].isActive) {
+                    errorMessage.textContent = '该账户已在其他设备登录，请先退出';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                state.currentUser = username;
+                state.userSessions[username] = {
+                    isActive: true,
+                    lastActive: Date.now()
+                };
+                
+                loginPage.style.display = 'none';
+                appPage.style.display = 'block';
+                currentUserEl.textContent = username;
+                
+                // 初始化年份和月份选择器
+                initDateSelectors();
+                renderCalendar();
+                
+                // 开始同步任务数据
+                startDataSync();
+            } else {
+                errorMessage.style.display = 'block';
+            }
+        });
+
+        // 退出登录
+        logoutBtn.addEventListener('click', () => {
+            if (state.currentUser) {
+                state.userSessions[state.currentUser].isActive = false;
+            }
+            state.currentUser = null;
+            appPage.style.display = 'none';
+            loginPage.style.display = 'flex';
+            usernameSelect.value = '';
+            passwordInput.value = '';
+            errorMessage.style.display = 'none';
+        });
+
+        // 初始化日期选择器
+        function initDateSelectors() {
+            // 年份选择器
+            yearSelect.innerHTML = '';
+            for (let year = 2025; year <= 2027; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = `${year}年`;
+                if (year === state.currentYear) {
+                    option.selected = true;
+                }
+                yearSelect.appendChild(option);
+            }
+            
+            // 月份选择器
+            monthSelect.innerHTML = '';
+            for (let month = 0; month < 12; month++) {
+                const option = document.createElement('option');
+                option.value = month;
+                option.textContent = `${month + 1}月`;
+                if (month === state.currentMonth) {
+                    option.selected = true;
+                }
+                monthSelect.appendChild(option);
+            }
+            
+            // 年份和月份变化事件
+            yearSelect.addEventListener('change', () => {
+                state.currentYear = parseInt(yearSelect.value);
+                renderCalendar();
+            });
+            
+            monthSelect.addEventListener('change', () => {
+                state.currentMonth = parseInt(monthSelect.value);
+                renderCalendar();
+            });
+        }
+
+        // 月份导航
+        prevMonthBtn.addEventListener('click', () => {
+            if (state.currentMonth === 0) {
+                state.currentMonth = 11;
+                state.currentYear--;
+            } else {
+                state.currentMonth--;
+            }
+            updateDateSelectors();
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            if (state.currentMonth === 11) {
+                state.currentMonth = 0;
+                state.currentYear++;
+            } else {
+                state.currentMonth++;
+            }
+            updateDateSelectors();
+            renderCalendar();
+        });
+
+        // 更新日期选择器
+        function updateDateSelectors() {
+            yearSelect.value = state.currentYear;
+            monthSelect.value = state.currentMonth;
+        }
+
+        // 关闭模态框
+        closeModal.addEventListener('click', () => {
+            taskModal.style.display = 'none';
+        });
+
+        // 字符计数
+        taskInput.addEventListener('input', () => {
+            charCount.textContent = taskInput.value.length;
+        });
+
+        // 保存任务
+        saveTaskBtn.addEventListener('click', () => {
+            const taskText = taskInput.value.trim();
+            if (taskText) {
+                state.tasks[state.currentDate] = {
+                    text: taskText,
+                    user: state.currentUser,
+                    updated: Date.now()
+                };
+                updateStatus('任务已保存');
+                saveTasks();
+                renderCalendar();
+                taskModal.style.display = 'none';
+            }
+        });
+
+        // 删除任务
+        deleteTaskBtn.addEventListener('click', () => {
+            if (state.tasks[state.currentDate]) {
+                delete state.tasks[state.currentDate];
+                updateStatus('任务已删除');
+                saveTasks();
+                renderCalendar();
+                taskModal.style.display = 'none';
+            }
+        });
+
+        // 渲染日历
+        function renderCalendar() {
+            calendarContainer.innerHTML = '';
+            
+            // 创建日历网格
+            const grid = document.createElement('div');
+            grid.className = 'calendar-grid';
+            
+            // 添加星期标题
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            weekdays.forEach(day => {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-header';
+                dayEl.textContent = day;
+                grid.appendChild(dayEl);
+            });
+            
+            const firstDay = new Date(state.currentYear, state.currentMonth, 1);
+            const lastDay = new Date(state.currentYear, state.currentMonth + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+            
+            // 添加上个月的日期
+            const prevMonthLastDay = new Date(state.currentYear, state.currentMonth, 0).getDate();
+            for (let i = startingDay - 1; i >= 0; i--) {
+                const day = prevMonthLastDay - i;
+                const dateStr = formatDate(new Date(state.currentYear, state.currentMonth - 1, day));
+                const dayEl = createDayElement(day, dateStr, true);
+                grid.appendChild(dayEl);
+            }
+            
+            // 添加当前月的日期
+            const today = new Date();
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = formatDate(new Date(state.currentYear, state.currentMonth, day));
+                const isToday = today.getFullYear() === state.currentYear && 
+                               today.getMonth() === state.currentMonth && 
+                               today.getDate() === day;
+                const dayEl = createDayElement(day, dateStr, false, isToday);
+                grid.appendChild(dayEl);
+            }
+            
+            // 添加下个月的日期
+            const totalCells = 42; // 6行x7列
+            const remainingCells = totalCells - (startingDay + daysInMonth);
+            for (let day = 1; day <= remainingCells; day++) {
+                const dateStr = formatDate(new Date(state.currentYear, state.currentMonth + 1, day));
+                const dayEl = createDayElement(day, dateStr, true);
+                grid.appendChild(dayEl);
+            }
+            
+            calendarContainer.appendChild(grid);
+        }
+
+        // 创建日期元素
+        function createDayElement(day, dateStr, isOtherMonth, isToday = false) {
+            const dayEl = document.createElement('div');
+            dayEl.className = 'calendar-day';
+            if (isOtherMonth) dayEl.classList.add('other-month');
+            if (isToday) dayEl.classList.add('today');
+            
+            const dayNumber = document.createElement('div');
+            dayNumber.className = 'day-number';
+            dayNumber.innerHTML = `${day}`;
+            dayEl.appendChild(dayNumber);
+            
+            // 添加任务
+            if (state.tasks[dateStr]) {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.textContent = state.tasks[dateStr].text;
+                dayEl.appendChild(taskItem);
+                
+                // 添加编辑按钮
+                const taskActions = document.createElement('div');
+                taskActions.className = 'task-actions';
+                
+                const editBtn = document.createElement('button');
+                editBtn.textContent = '编辑';
+                editBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openTaskModal(dateStr);
+                });
+                
+                taskActions.appendChild(editBtn);
+                dayEl.appendChild(taskActions);
+            }
+            
+            dayEl.addEventListener('click', () => {
+                if (!isOtherMonth) {
+                    openTaskModal(dateStr);
+                }
+            });
+            
+            return dayEl;
+        }
+
+        // 打开任务模态框
+        function openTaskModal(dateStr) {
+            state.currentDate = dateStr;
+            const date = new Date(dateStr);
+            modalDate.textContent = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 任务`;
+            
+            // 设置任务内容
+            if (state.tasks[dateStr]) {
+                taskInput.value = state.tasks[dateStr].text;
+                deleteTaskBtn.style.display = 'block';
+            } else {
+                taskInput.value = '';
+                deleteTaskBtn.style.display = 'none';
+            }
+            
+            charCount.textContent = taskInput.value.length;
+            taskModal.style.display = 'flex';
+        }
+
+        // 更新状态指示器
+        function updateStatus(message) {
+            statusIndicator.textContent = message;
+            setTimeout(() => {
+                statusIndicator.textContent = '已同步';
+            }, 2000);
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+        }
+
+        // 保存任务到本地存储（模拟云端存储）
+        function saveTasks() {
+            localStorage.setItem('taskSystem2026', JSON.stringify(state.tasks));
+            localStorage.setItem('taskSystemSessions', JSON.stringify(state.userSessions));
+        }
+
+        // 从本地存储加载任务（模拟从云端加载）
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('taskSystem2026');
+            const savedSessions = localStorage.getItem('taskSystemSessions');
+            
+            if (savedTasks) {
+                state.tasks = JSON.parse(savedTasks);
+            }
+            
+            if (savedSessions) {
+                state.userSessions = JSON.parse(savedSessions);
+            }
+        }
+
+        // 开始数据同步
+        function startDataSync() {
+            // 每5秒同步一次数据
+            setInterval(() => {
+                loadTasks();
+                renderCalendar();
+                updateStatus('数据已同步');
+            }, 5000);
+        }
+
+        // 初始化应用
+        function init() {
+            loadTasks();
+            
+            // 按回车键登录
+            passwordInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+            
+            // 按回车键添加任务
+            taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    saveTaskBtn.click();
+                }
+            });
+            
+            // 点击模态框外部关闭
+            taskModal.addEventListener('click', (e) => {
+                if (e.target === taskModal) {
+                    taskModal.style.display = 'none';
+                }
+            });
+        }
+
+        // 启动应用
+        init();
+    </script>
+</body>
+</html>
